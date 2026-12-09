@@ -37,7 +37,7 @@ jobs:
         run: git checkout --detach "$BASE_SHA"
       - name: Capture target dependency findings
         continue-on-error: true
-        uses: google/osv-scanner-action/osv-scanner-action@8e5cf47b818121e8b405931c82126c2630b0b20d # v2.3.8
+        uses: google/osv-scanner-action/osv-scanner-action@d3c1414ded37de590f207572e37a7d180f1d0ef7 # v2.3.8
         with:
           scan-args: |-
             --format=json
@@ -52,7 +52,7 @@ jobs:
         run: git checkout --force "$GITHUB_SHA"
       - name: Capture proposed dependency findings
         continue-on-error: true
-        uses: google/osv-scanner-action/osv-scanner-action@8e5cf47b818121e8b405931c82126c2630b0b20d # v2.3.8
+        uses: google/osv-scanner-action/osv-scanner-action@d3c1414ded37de590f207572e37a7d180f1d0ef7 # v2.3.8
         with:
           scan-args: |-
             --format=json
@@ -64,7 +64,7 @@ jobs:
         run: python3 -c 'import json; d=json.load(open("new-results.json")); assert "results" in d and (d["results"] is None or isinstance(d["results"], list))'
 
       - name: Block newly introduced vulnerabilities
-        uses: google/osv-scanner-action/osv-reporter-action@8e5cf47b818121e8b405931c82126c2630b0b20d # v2.3.8
+        uses: google/osv-scanner-action/osv-reporter-action@d3c1414ded37de590f207572e37a7d180f1d0ef7 # v2.3.8
         with:
           scan-args: |-
             --output-files=results.sarif
@@ -75,7 +75,7 @@ jobs:
 
       - name: Upload scan evidence
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: osv-pr-results
           path: |
@@ -86,7 +86,7 @@ jobs:
 
       - name: Publish results to code scanning
         if: always() && hashFiles('results.sarif') != ''
-        uses: github/codeql-action/upload-sarif@cdf488f595d80d6e07e03d4674febd5ab45fa938 # v4.37.9
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: results.sarif
 
@@ -103,7 +103,7 @@ jobs:
 
       - name: Capture dependency findings
         continue-on-error: true
-        uses: google/osv-scanner-action/osv-scanner-action@8e5cf47b818121e8b405931c82126c2630b0b20d # v2.3.8
+        uses: google/osv-scanner-action/osv-scanner-action@d3c1414ded37de590f207572e37a7d180f1d0ef7 # v2.3.8
         with:
           scan-args: |-
             --format=json
@@ -115,7 +115,7 @@ jobs:
         run: python3 -c 'import json; d=json.load(open("results.json")); assert "results" in d and (d["results"] is None or isinstance(d["results"], list))'
 
       - name: Generate full-scan SARIF
-        uses: google/osv-scanner-action/osv-reporter-action@8e5cf47b818121e8b405931c82126c2630b0b20d # v2.3.8
+        uses: google/osv-scanner-action/osv-reporter-action@d3c1414ded37de590f207572e37a7d180f1d0ef7 # v2.3.8
         with:
           scan-args: |-
             --output-files=results.sarif
@@ -125,7 +125,7 @@ jobs:
 
       - name: Upload scan evidence
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: osv-full-results
           path: |
@@ -135,6 +135,6 @@ jobs:
 
       - name: Publish results to code scanning
         if: always() && hashFiles('results.sarif') != ''
-        uses: github/codeql-action/upload-sarif@cdf488f595d80d6e07e03d4674febd5ab45fa938 # v4.37.9
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: results.sarif
