@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM node:24-alpine AS frontend-builder
+FROM --platform=$BUILDPLATFORM node:26-alpine AS frontend-builder
 
 WORKDIR /src/frontend
 
@@ -11,7 +11,7 @@ COPY frontend/ ./
 RUN pnpm run build
 
 
-FROM --platform=$BUILDPLATFORM golang:1.26.12-alpine AS backend-builder
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine AS backend-builder
 
 ARG TARGETOS
 ARG TARGETARCH
@@ -36,7 +36,7 @@ RUN set -eux; \
       -o /out/filebrowser .
 
 
-FROM alpine:3.24 AS runtime-files
+FROM alpine:3.25 AS runtime-files
 
 RUN apk update && \
     apk --no-cache add ca-certificates mailcap tini-static && \
@@ -76,7 +76,7 @@ EXPOSE 80
 ENTRYPOINT ["tini", "--", "/init.sh"]
 
 
-FROM ghcr.io/linuxserver/baseimage-alpine:3.24 AS s6
+FROM ghcr.io/linuxserver/baseimage-alpine:3.25 AS s6
 
 RUN apk update && \
     apk --no-cache add ca-certificates mailcap jq libcap
