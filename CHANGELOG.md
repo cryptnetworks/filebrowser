@@ -11,6 +11,8 @@ All notable changes to this project will be documented in this file. See [commit
 
 ### Security
 
+- Update Go to 1.26.12 and patch the networking, Brotli and Zstandard dependencies.
+
 - Restrict interactive commands and hooks to absolute, administrator-configured
   executables with explicit argument vectors and no shell interpretation.
 - Reject path escapes and external symbolic-link targets through the default

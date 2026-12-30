@@ -119,7 +119,7 @@ If you need to add more flags, please update the function `addConfigFlags`.
 
 ## Runtime and verification
 
-Use Go 1.26.6 (see `go.mod`), Node.js 24, and pnpm 10.33.4 (see
+Use Go 1.26.12 (see `go.mod`), Node.js 24, and pnpm 10.33.4 (see
 `frontend/package.json`). Install pnpm with `npm install --global pnpm@10.33.4`
 if it is unavailable. The backend embeds the Vue frontend from `frontend/dist`.
 Linux runners provide CI; release build targets are defined in `.goreleaser.yml`.
