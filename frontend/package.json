@@ -71,7 +71,7 @@
     "typescript": "^5.9.3",
     "vite": "^8.2.4",
     "vite-plugin-compression2": "^2.3.1",
-    "vitest": "^5.0.0",
+    "vitest": "^5.0.3",
     "vue-tsc": "^3.3.11"
   },
   "pnpm": {
@@ -82,6 +82,8 @@
       "brace-expansion@5.0.6": "5.0.12",
       "esbuild@0.27.3": "0.28.1",
       "lodash": "4.18.1",
+      "minimatch@<11.0.8": "11.0.31",
+      "postcss-selector-parser@<7.1.8": "7.1.8",
       "nanoid@3.3.17": "3.3.18",
       "rollup": "4.62.4"
     }

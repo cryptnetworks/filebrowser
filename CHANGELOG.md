@@ -21,6 +21,7 @@ All notable changes to this project will be documented in this file. See [commit
 - Reject overflowing user identifiers on the active platform width.
 - Grant workflows explicit least-privilege permissions and pin third-party
   actions and scanner images to immutable revisions.
+- Patch Vitest mock handling and update minimatch, postcss-selector-parser and semver in frontend tooling.
 - Update vulnerable frontend build dependencies and require a patched Go 1.25
   runtime line.
 - Reject user-home creation through external symlinks, validate decoded TIFF
