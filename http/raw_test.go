@@ -1,8 +1,10 @@
 package fbhttp
 
 import (
+	"archive/tar"
 	"archive/zip"
 	"bytes"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -11,6 +13,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/mholt/archives"
 
 	"github.com/filebrowser/filebrowser/v2/files"
 	"github.com/filebrowser/filebrowser/v2/settings"
@@ -138,6 +142,54 @@ func TestSetContentDisposition(t *testing.T) {
 			}
 			if !tc.inline && contentType != "application/octet-stream" {
 				t.Errorf("Content-Type = %q, want application/octet-stream", contentType)
+			}
+		})
+	}
+}
+
+func TestCompressedDirectoryDownloads(t *testing.T) {
+	root := t.TempDir()
+	if err := os.Mkdir(filepath.Join(root, "docs"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	const payload = "archive round trip"
+	if err := os.WriteFile(filepath.Join(root, "docs", "note.txt"), []byte(payload), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	key := []byte("test-signing-key")
+	perm := users.Permissions{Download: true}
+	st := scopedUserStorage(t, root, perm, key)
+	for algo, codec := range map[string]archives.Decompressor{"tarbr": archives.Brotli{}, "tarzst": archives.Zstd{}} {
+		t.Run(algo, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodGet, "/docs?algo="+algo, http.NoBody)
+			req.Header.Set("X-Auth", signToken(t, perm, key))
+			rec := httptest.NewRecorder()
+			handle(rawHandler, "", st, &settings.Server{}).ServeHTTP(rec, req)
+			if rec.Code != http.StatusOK {
+				t.Fatalf("download returned %d", rec.Code)
+			}
+			stream, err := codec.OpenReader(rec.Body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer stream.Close()
+			tr := tar.NewReader(stream)
+			for {
+				hdr, err := tr.Next()
+				if err != nil {
+					t.Fatalf("expected note.txt in archive: %v", err)
+				}
+				if hdr.FileInfo().IsDir() {
+					continue
+				}
+				data, err := io.ReadAll(tr)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if path.Base(hdr.Name) != "note.txt" || string(data) != payload {
+					t.Fatalf("unexpected entry %q with contents %q", hdr.Name, data)
+				}
+				break
 			}
 		})
 	}
